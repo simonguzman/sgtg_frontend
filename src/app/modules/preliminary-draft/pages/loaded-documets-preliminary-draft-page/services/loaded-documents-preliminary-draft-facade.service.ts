@@ -85,20 +85,26 @@ export class LoadedDocumentsPreliminaryDraftFacadeService {
     return this.tabStrategies[this.activeTab()] || AnteproyectosTabConfig;
   });
 
-  /** Datos del usuario y del anteproyecto que usan las estrategias para decidir filas y botones. */
+  /**
+   * Datos del usuario y del anteproyecto que usan las estrategias para decidir filas y botones. El
+   * administrador cuenta con todos los papeles, para que vea todos los botones; el backend decide qué
+   * operaciones le permite.
+   */
   readonly evaluationContext = computed<PreliminaryDraftEvaluationContext | null>(() => {
     const preliminaryDraft = this.currentPreliminaryDraft();
     if (!preliminaryDraft) return null;
     const user = this.authService.currentUser();
     const documents = preliminaryDraft.documents || [];
+    const isAdmin = this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR]);
     const baseContext: PreliminaryDraftEvaluationContext = {
       preliminaryDraft: preliminaryDraft,
       currentUser: user,
-      isAdmin: this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR]),
-      isJefe: this.authService.hasAnyRole([UserRoleType.JEFE_DEP]),
-      isDirector: preliminaryDraft?.proposalData?.director?.id === user?.id,
-      isAssignedEvaluator: preliminaryDraft?.evaluators?.some((evaluation: { id: string }) => evaluation.id === user?.id) ?? false,
-      isConsejoMember: this.authService.hasAnyRole([UserRoleType.CONSEJO]),
+      isAdmin,
+      isJefe: isAdmin || this.authService.hasAnyRole([UserRoleType.JEFE_DEP]),
+      isDirector: isAdmin || preliminaryDraft?.proposalData?.director?.id === user?.id,
+      isAssignedEvaluator: isAdmin
+        || (preliminaryDraft?.evaluators?.some((evaluation: { id: string }) => evaluation.id === user?.id) ?? false),
+      isConsejoMember: isAdmin || this.authService.hasAnyRole([UserRoleType.CONSEJO]),
       totalEvaluatorsCount: preliminaryDraft?.evaluators?.length || 0,
       latestAnteproyectoId: documents
         .filter(document => document.type === DocumentType.ANTEPROYECTO || document.type === DocumentType.CORRECCION)

@@ -3,6 +3,7 @@ import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProposalService } from '../../../../proposal/services/proposal.service';
 import { AuthService } from '../../../../../core/services/auth/auth.service';
+import { UserRoleType } from '../../../../../core/enums/user-role-type.enum';
 import { PreliminaryDraftService } from '../../../services/preliminary-draft.service';
 import { UserService } from '../../../../users/services/user.service';
 import { PreliminaryDraft } from '../../../interfaces/preliminary-draft.interface';
@@ -42,16 +43,20 @@ export class PreliminaryDraftFormService {
   /** Id del anteproyecto que se corrige, o null al registrar uno nuevo. */
   readonly currentPreliminaryDraftId = signal<string | null>(null);
 
-  /** Propuestas del director con concepto pertinente del Comité, que son las que pasan a anteproyecto. */
+  /**
+   * Propuestas del director (o todas, para el administrador) con concepto pertinente del Comité, que son las
+   * que pasan a anteproyecto.
+   */
   readonly availableProposals = computed(() => {
     const allProposals = this.proposalService.proposals();
     const currentUser = this.authService.currentUser();
     const existingPreliminaryDrafts = this.preliminaryDraftService.preliminaryDrafts();
     const activeDraftId = this.currentPreliminaryDraftId();
+    const isAdmin = this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR]);
     return allProposals.filter(proposal => {
       if (activeDraftId && proposal.id === this.form.get('proposalId')?.value) return true;
       const isPertinent = proposal.state === stateList.PERTINENTE;
-      const isDirector = proposal.director?.id === currentUser?.id;
+      const isDirector = isAdmin || proposal.director?.id === currentUser?.id;
       const isAlreadyRegistered = existingPreliminaryDrafts.some(draft => draft.proposalId === proposal.id);
       return isPertinent && isDirector && !isAlreadyRegistered;
     });

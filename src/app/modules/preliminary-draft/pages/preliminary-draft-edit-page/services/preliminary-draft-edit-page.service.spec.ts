@@ -137,7 +137,7 @@ describe('PreliminaryDraftEditPageService', () => {
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/preliminary-draft']);
     });
 
-    it('debería redirigir aunque sea ADMIN si no es el director', () => {
+    it('el administrador abre la corrección aunque no sea el director', () => {
       const mockDraft = createMockDraft({
         proposalData: createMockProposalData({ director: createMockUser({ id: 'other-user' }) })
       });
@@ -146,8 +146,7 @@ describe('PreliminaryDraftEditPageService', () => {
 
       service.init();
 
-      expect(service.preliminaryDraftToEdit()).toBeNull();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/preliminary-draft']);
+      expect(mockRouter.navigate).not.toHaveBeenCalledWith(['/preliminary-draft']);
     });
 
     it('debería redirigir y mostrar error si el usuario NO es dueño ni ADMIN', () => {

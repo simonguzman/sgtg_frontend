@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { first } from 'rxjs/operators';
 import { ProposalService } from '../../../services/proposal.service';
 import { AuthService } from '../../../../../core/services/auth/auth.service';
+import { UserRoleType } from '../../../../../core/enums/user-role-type.enum';
 import { NotificationService } from '../../../../../shared/components/notifications/services/notification.service';
 import { NotificationType } from '../../../../../shared/components/notifications/models/notification.model';
 import { Proposal } from '../../../interfaces/proposal.interface';
@@ -32,7 +33,8 @@ export class ProposalEditFacadeService {
             return;
           }
 
-          const isOwner = found.director?.id === this.authService.currentUser()?.id;
+          const isOwner = found.director?.id === this.authService.currentUser()?.id
+            || this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR]);
           if (!isOwner) {
             this.showNotification('Acceso restringido', 'Solo el director puede corregir la propuesta.', NotificationType.ERROR);
             onForbidden();

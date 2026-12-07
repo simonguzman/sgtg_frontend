@@ -16,13 +16,16 @@ export class ProposalMapperService {
   /**
    * @param annullable true si el trabajo está en una etapa en la que se puede anular; sin el dato del backend, mientras
    *        la propuesta no sea pertinente
+   * @param isAdmin true si el usuario es el administrador, que ve las mismas acciones que el director
    */
   public mapProposalToTable(
     proposal: Proposal,
     currentUserId: string | undefined,
-    annullable = proposal.state !== stateList.PERTINENTE
+    annullable = proposal.state !== stateList.PERTINENTE,
+    isAdmin = false
   ): ProposalTableRow {
-    const canEdit = proposal.director?.id === currentUserId && propuestaEditable(proposal);
+    const isOwnerOrAdmin = isAdmin || proposal.director?.id === currentUserId;
+    const canEdit = isOwnerOrAdmin && propuestaEditable(proposal);
     return {
       id: proposal.id,
       title: proposal.title,
@@ -38,7 +41,7 @@ export class ProposalMapperService {
       allowedActions: [
         'ver descripcion', 'ver',
         ...(canEdit ? ['editar'] : []),
-        ...(proposal.director?.id === currentUserId && annullable ? ['anular'] : [])
+        ...(isOwnerOrAdmin && annullable ? ['anular'] : [])
       ]
     };
   }

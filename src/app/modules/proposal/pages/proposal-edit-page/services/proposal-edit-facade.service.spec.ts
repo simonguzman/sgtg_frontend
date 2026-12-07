@@ -70,13 +70,14 @@ describe('ProposalEditFacadeService', () => {
         expect.objectContaining({ type: NotificationType.ERROR, title: 'Edición no permitida' })
       );
     });
-    it('debe emitir onForbidden aunque sea Administrador si no es el director', () => {
+    it('el administrador no recibe el aviso de que solo el director corrige la propuesta', () => {
       const otherProposal = { id: 'prop-1', director: { id: 'other-user' } } as unknown as Proposal;
       mockProposalService.getProposalById.mockReturnValue(of(otherProposal));
       mockAuthService.hasAnyRole.mockReturnValue(true);
-      const onForbidden = jest.fn();
-      service.loadAndAuthorize('prop-1', jest.fn(), onForbidden, jest.fn());
-      expect(onForbidden).toHaveBeenCalled();
+      service.loadAndAuthorize('prop-1', jest.fn(), jest.fn(), jest.fn());
+      expect(mockNotificationService.show).not.toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Acceso restringido' })
+      );
     });
     it('debe emitir onForbidden y mostrar error si no es el director', () => {
       const otherProposal = { id: 'prop-1', director: { id: 'other-user' } } as unknown as Proposal;

@@ -85,7 +85,7 @@ describe('PreliminaryDraftMapperService', () => {
     // @ts-expect-error Acceso intencional a método privado para testing de caja blanca
     const allowed = service.calculateAllowedActions(mockDraft, true, true, 'admin-1');
 
-    expect(allowed).toEqual(['ver descripción', 'ver', 'editar']);
+    expect(allowed).toEqual(['ver descripción', 'ver', 'editar', 'anular']);
   });
 
   it('el director puede anular mientras el anteproyecto no esté aprobado', () => {

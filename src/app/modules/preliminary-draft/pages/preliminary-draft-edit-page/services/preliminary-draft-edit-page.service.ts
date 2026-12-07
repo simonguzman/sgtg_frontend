@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PreliminaryDraftService } from '../../../services/preliminary-draft.service';
 import { NotificationService } from '../../../../../shared/components/notifications/services/notification.service';
 import { AuthService } from '../../../../../core/services/auth/auth.service';
+import { UserRoleType } from '../../../../../core/enums/user-role-type.enum';
 import { PreliminaryDraft } from '../../../interfaces/preliminary-draft.interface';
 import { NotificationType } from '../../../../../shared/components/notifications/models/notification.model';
 import { anteproyectoCorregible } from '../../../services/preliminary-draft-rules';
@@ -43,7 +44,8 @@ export class PreliminaryDraftEditPageService {
           const currentUser = this.authService.currentUser();
           const currentUserId = currentUser?.id;
 
-          const isDraftOwner = foundPreliminaryDraft.proposalData.director?.id === currentUserId;
+          const isDraftOwner = foundPreliminaryDraft.proposalData.director?.id === currentUserId
+            || this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR]);
           if (!isDraftOwner) {
             this.handleUpdateError('Solo el director puede cargar una nueva versión del anteproyecto.');
             this.router.navigate(['/preliminary-draft']);

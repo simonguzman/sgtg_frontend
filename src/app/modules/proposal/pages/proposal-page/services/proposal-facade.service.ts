@@ -28,8 +28,9 @@ export class ProposalFacadeService {
   /** Propuestas visibles como filas de la tabla. */
   public readonly proposalsTableData = computed<ProposalTableRow[]>(() => {
     const currentUser = this.authService.currentUser();
+    const isAdmin = this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR]);
     return this.proposalService.proposals().map(proposal =>
-      this.mapper.mapProposalToTable(proposal, currentUser?.id, this.annullableIds().has(proposal.id ?? ''))
+      this.mapper.mapProposalToTable(proposal, currentUser?.id, this.annullableIds().has(proposal.id ?? ''), isAdmin)
     );
   });
 

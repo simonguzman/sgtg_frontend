@@ -81,7 +81,7 @@ export class PreliminaryDraftMapperService {
 
     if (hasViewPermission) allowed.push('ver');
     if (isOwnerOrAdmin && !isApproved) allowed.push('editar');
-    if (isDirector && !isApproved) allowed.push('anular');
+    if (isOwnerOrAdmin && !isApproved) allowed.push('anular');
 
     return allowed;
   }

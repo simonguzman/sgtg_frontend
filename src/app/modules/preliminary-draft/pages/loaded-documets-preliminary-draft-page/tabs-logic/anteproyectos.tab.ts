@@ -70,7 +70,7 @@ export const AnteproyectosTabConfig: PreliminaryDraftTabConfiguration = {
         disabled: reviewersReady,
         action: 'assign_evaluators'
       });
-      return actions;
+      if (!context.isAdmin) return actions;
     }
 
     if (context.isDirector) {

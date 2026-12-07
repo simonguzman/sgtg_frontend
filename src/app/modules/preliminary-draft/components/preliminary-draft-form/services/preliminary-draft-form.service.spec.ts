@@ -66,7 +66,7 @@ describe('PreliminaryDraftFormService', () => {
   let service: PreliminaryDraftFormService;
 
   let mockProposalService: { proposals: WritableSignal<Proposal[]> };
-  let mockAuthService: { currentUser: WritableSignal<User | null> };
+  let mockAuthService: { currentUser: WritableSignal<User | null>; hasAnyRole: jest.Mock };
   let mockPreliminaryDraftService: { preliminaryDrafts: WritableSignal<PreliminaryDraft[]> };
   let mockUserService: { getAuthorsNames: jest.Mock<string, [User[] | undefined]> };
 
@@ -83,7 +83,7 @@ describe('PreliminaryDraftFormService', () => {
     draftsSignal = signal<PreliminaryDraft[]>([]);
 
     mockProposalService = { proposals: proposalsSignal };
-    mockAuthService = { currentUser: currentUserSignal };
+    mockAuthService = { currentUser: currentUserSignal, hasAnyRole: jest.fn().mockReturnValue(false) };
     mockPreliminaryDraftService = { preliminaryDrafts: draftsSignal };
     mockUserService = { getAuthorsNames: jest.fn().mockReturnValue('Autor de Prueba') };
 

@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { first } from 'rxjs/operators';
 import { AuthService } from '../../../../../core/services/auth/auth.service';
+import { UserRoleType } from '../../../../../core/enums/user-role-type.enum';
 import { PreliminaryDraftService } from '../../../services/preliminary-draft.service';
 import { NotificationService } from '../../../../../shared/components/notifications/services/notification.service';
 import { FileDownloadService } from '../../../../../core/services/filedownload/file-download.service';
@@ -79,7 +80,8 @@ export class ReviewPreliminaryDraftPageFacadeService {
             this.showNotFoundNotification();
             return;
           }
-          const isEvaluator = data.evaluators?.some(evaluator => evaluator.id === this.authService.currentUser()?.id);
+          const isEvaluator = this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR])
+            || data.evaluators?.some(evaluator => evaluator.id === this.authService.currentUser()?.id);
           if (!isEvaluator) {
             this.showAccessDeniedNotification();
             this.goBack();

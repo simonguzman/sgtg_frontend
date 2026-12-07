@@ -21,7 +21,7 @@ describe('ReviewPreliminaryDraftPageFacadeService', () => {
     getPreliminaryDraftById: jest.Mock;
     registerEvaluatorConcept: jest.Mock;
   };
-  let authServiceMock: { currentUser: jest.Mock };
+  let authServiceMock: { currentUser: jest.Mock; hasAnyRole: jest.Mock };
   let notificationServiceMock: { show: jest.Mock };
   let downloadServiceMock: { download: jest.Mock };
   let routerMock: { navigate: jest.Mock };
@@ -68,7 +68,8 @@ describe('ReviewPreliminaryDraftPageFacadeService', () => {
     };
 
     authServiceMock = {
-      currentUser: jest.fn().mockReturnValue(createMockUser())
+      currentUser: jest.fn().mockReturnValue(createMockUser()),
+      hasAnyRole: jest.fn().mockReturnValue(false)
     };
 
     notificationServiceMock = {
