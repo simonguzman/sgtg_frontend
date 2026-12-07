@@ -85,7 +85,7 @@ export class ThesisWorkPageMapperService {
     const allowed: string[] = ['ver descripción'];
     if (hasViewPermission) allowed.push('ver');
     if (isOwnerOrAdmin) allowed.push('editar');
-    if (isSuspended && isDirector) allowed.push('reactivar');
+    if (isSuspended && isOwnerOrAdmin) allowed.push('reactivar');
     return allowed;
   }
 }

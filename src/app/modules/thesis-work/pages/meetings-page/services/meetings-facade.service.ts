@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { first } from 'rxjs';
 import { stateList } from '../../../../../core/enums/state.enum';
+import { UserRoleType } from '../../../../../core/enums/user-role-type.enum';
 import { AuthService } from '../../../../../core/services/auth/auth.service';
 import { apiErrorMessage } from '../../../../../core/utils/api-error.utils';
 import { NotificationService } from '../../../../../shared/components/notifications/services/notification.service';
@@ -74,8 +75,12 @@ export class MeetingsFacadeService {
   /** Reuniones de seguimiento, una por mes del plazo de ejecución. */
   readonly meetings = computed<Meeting[]>(() => this.thesisWork()?.meetings ?? []);
 
-  /** true si el usuario es el director, que agenda las reuniones y registra que se realizaron. */
+  /**
+   * true si el usuario es el director, que agenda las reuniones y registra que se realizaron, o el
+   * administrador.
+   */
   readonly isDirector = computed(() => {
+    if (this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR])) return true;
     const userId = this.authService.currentUser()?.id;
     return !!userId && this.thesisWork()?.preliminaryDraftData?.proposalData?.director?.id === userId;
   });

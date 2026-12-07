@@ -199,13 +199,13 @@ describe('ThesisWorkPageMapperService', () => {
       expect(result.allowedActions).toEqual(['ver descripción', 'ver', 'editar', 'reactivar']);
     });
 
-    it('el Consejo y el Administrador consultan el trabajo suspendido, pero no lo reanudan', () => {
+    it('el Consejo consulta el trabajo suspendido y el administrador también ve la opción de reanudarlo', () => {
       baseWork.state = stateList.SUSPENDIDO;
 
       expect(service.mapThesisWorkToTable(baseWork, true, false, true, 'consejo-id').allowedActions)
         .toEqual(['ver descripción', 'ver']);
       expect(service.mapThesisWorkToTable(baseWork, true, true, false, 'admin-id').allowedActions)
-        .toEqual(['ver descripción', 'ver', 'editar']);
+        .toEqual(['ver descripción', 'ver', 'editar', 'reactivar']);
     });
 
     it('el estudiante consulta el trabajo suspendido pero no lo reanuda', () => {

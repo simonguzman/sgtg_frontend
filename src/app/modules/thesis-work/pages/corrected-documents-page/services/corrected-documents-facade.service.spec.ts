@@ -15,9 +15,11 @@ import { User } from '../../../../users/interfaces/user.interface';
 import { IdentificationType } from '../../../../users/enum/identification-type.enum';
 import { UserState } from '../../../../users/enum/user-state.enum';
 import { DocumentType } from '../../../../../core/enums/document-type.enum';
+import { UserRoleType } from '../../../../../core/enums/user-role-type.enum';
 
 interface MockAuthService {
   currentUser: WritableSignal<User | null>;
+  hasAnyRole: jest.Mock<boolean, [UserRoleType[]]>;
 }
 
 interface MockThesisParticipantsFormatterService {
@@ -119,7 +121,8 @@ describe('CorrectedDocumentsFacadeService', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
 
     authSpy = {
-      currentUser: signal(createMockUser({ id: 'user-123' }))
+      currentUser: signal(createMockUser({ id: 'user-123' })),
+      hasAnyRole: jest.fn().mockReturnValue(false)
     };
 
     participantsSpy = {
@@ -190,6 +193,14 @@ describe('CorrectedDocumentsFacadeService', () => {
       expect(service.isDirector(thesis)).toBe(false);
     });
 
+    it('el administrador cuenta como director y como jurado coordinador', () => {
+      authSpy.hasAnyRole.mockImplementation((roles: UserRoleType[]) => roles.includes(UserRoleType.ADMINISTRADOR));
+      const thesis = createMockThesisWork();
+      thesis.preliminaryDraftData!.proposalData.director = createMockUser({ id: 'other-user' });
+
+      expect(service.isDirector(thesis)).toBe(true);
+      expect(service.isJuror(thesis)).toBe(true);
+    });
   });
 
   describe('Permisos según el estado de la sustentación', () => {

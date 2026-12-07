@@ -8,6 +8,7 @@ import { ThesisWork } from '../../../interfaces/thesis-work.interface';
 import { CorrectedDelivery } from '../../../interfaces/corrected-delivery.interface';
 import { FileDocument } from '../../../../../core/interfaces/file-document.interface';
 import { stateList } from '../../../../../core/enums/state.enum';
+import { UserRoleType } from '../../../../../core/enums/user-role-type.enum';
 import { CorrectedDeliveryTableRow } from '../models/corrected-documents-page.model';
 import { formatThesisDate } from '../../../helpers/thesis-date.helper';
 
@@ -25,16 +26,22 @@ export class CorrectedDocumentsFacadeService {
     return allThesisWorks.find(thesisWork => thesisWork.thesisWorkId === id) ?? null;
   }
 
-  /** @returns true si el usuario es el director del trabajo */
+  /** @returns true si el usuario es el director del trabajo o el administrador */
   isDirector(thesisWork: ThesisWork | null): boolean {
+    if (this.isAdmin()) return true;
     const user = this.authService.currentUser();
     return thesisWork?.preliminaryDraftData?.proposalData?.director?.id === user?.id;
   }
 
-  /** true si el usuario es el jurado coordinador de la sesión actual (verifica los ajustes). */
+  /** true si el usuario es el jurado coordinador de la sesión actual (verifica los ajustes) o el administrador. */
   isJuror(thesisWork: ThesisWork | null): boolean {
+    if (this.isAdmin()) return true;
     const user = this.authService.currentUser();
     return !!user && thesisWork?.sustentation?.coordinatorId === user.id;
+  }
+
+  private isAdmin(): boolean {
+    return this.authService.hasAnyRole([UserRoleType.ADMINISTRADOR]);
   }
 
   /** El director radica los ajustes mientras la sustentación está aprobada con observaciones (10 días hábiles). */

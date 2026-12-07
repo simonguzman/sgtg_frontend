@@ -116,6 +116,10 @@ export class LoadedDocumentsThesisWorkPageComponent implements OnInit, OnDestroy
     this.tabStrategies[this.activeTab()] ?? AdvancesTabConfig
   );
 
+  /**
+   * Papel del usuario en el trabajo. El administrador cuenta con todos los papeles, para que vea todos los
+   * botones; el backend decide qué operaciones le permite.
+   */
   readonly evaluationContext = computed<ThesisEvaluationContext>(() => {
     const thesis  = this.currentThesisWork();
     const user = this.authService.currentUser();
@@ -125,18 +129,18 @@ export class LoadedDocumentsThesisWorkPageComponent implements OnInit, OnDestroy
       thesisWork: thesis ?? null,
       currentUser: user,
       isAdmin,
-      isDecanatura: this.authService.hasAnyRole([UserRoleType.DECANATURA]),
-      isConsejo: this.authService.hasAnyRole([UserRoleType.CONSEJO]),
-      isComite: this.authService.hasAnyRole([UserRoleType.COMITE]),
-      isStudent: thesis?.preliminaryDraftData?.proposalData?.authors?.some(
+      isDecanatura: isAdmin || this.authService.hasAnyRole([UserRoleType.DECANATURA]),
+      isConsejo: isAdmin || this.authService.hasAnyRole([UserRoleType.CONSEJO]),
+      isComite: isAdmin || this.authService.hasAnyRole([UserRoleType.COMITE]),
+      isStudent: isAdmin || (thesis?.preliminaryDraftData?.proposalData?.authors?.some(
         (author: { id?: string } | string) =>
           (typeof author === 'string' ? author : author.id) === user?.id
-      ) ?? false,
-      isDirector: thesis?.preliminaryDraftData?.proposalData?.director?.id   === user?.id,
-      isCodirector: thesis?.preliminaryDraftData?.proposalData?.codirector?.id === user?.id,
-      isAdvisor: thesis?.preliminaryDraftData?.proposalData?.advisor?.id     === user?.id,
-      isJuror: thesis?.sustentation?.jurorIds.includes(user?.id ?? '') ?? false,
-      isCoordinator: !!user && thesis?.sustentation?.coordinatorId === user.id,
+      ) ?? false),
+      isDirector: isAdmin || thesis?.preliminaryDraftData?.proposalData?.director?.id === user?.id,
+      isCodirector: isAdmin || thesis?.preliminaryDraftData?.proposalData?.codirector?.id === user?.id,
+      isAdvisor: isAdmin || thesis?.preliminaryDraftData?.proposalData?.advisor?.id === user?.id,
+      isJuror: isAdmin || (thesis?.sustentation?.jurorIds.includes(user?.id ?? '') ?? false),
+      isCoordinator: isAdmin || (!!user && thesis?.sustentation?.coordinatorId === user.id),
       latestAdvanceId: null,
       isLatestAdvancePending: false,
       isArchived: thesis?.isArchived ?? false
